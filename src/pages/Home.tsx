@@ -529,13 +529,6 @@ export default function Home({ onOpenCVModal }: HomeProps) {
         </div>
       </section>
 
-      <WorkProcessSection
-        steps={workProcessSteps}
-        subtitle={aboutData?.workProcessSubtitle}
-        isLoading={loadingState.workProcess}
-        subtitleLoading={loadingState.about}
-      />
-
       <section
         id="about"
         aria-labelledby="about-heading"
@@ -681,6 +674,13 @@ export default function Home({ onOpenCVModal }: HomeProps) {
           </div>
         </div>
       </section>
+
+      <WorkProcessSection
+        steps={workProcessSteps}
+        subtitle={aboutData?.workProcessSubtitle}
+        isLoading={loadingState.workProcess}
+        subtitleLoading={loadingState.about}
+      />
 
       <ExperienceEducationSection
         experiences={experiences}
