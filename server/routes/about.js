@@ -68,6 +68,7 @@ const OPTIONAL_ABOUT_TEXT_FIELDS = [
   'selectedProjectsLabel',
   'degreesCount',
   'degreesLabel',
+  'workProcessTitle',
   'workProcessSubtitle',
   'resumeSummary',
   'contactHeading',

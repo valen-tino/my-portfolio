@@ -270,6 +270,46 @@
     display: none;
   }
 
+  progress.preloader-progress {
+    appearance: none;
+    border: 0 solid;
+    overflow: clip;
+    border-radius: 9999px;
+    height: 4px;
+    background: rgb(255 255 255 / 0.24);
+  }
+
+  progress.preloader-progress::-webkit-progress-bar {
+    background: transparent;
+  }
+
+  progress.preloader-progress::-webkit-progress-value {
+    background: #ffffff;
+    border-radius: 9999px;
+    transition: inline-size 180ms ease-out;
+  }
+
+  progress.preloader-progress::-moz-progress-bar {
+    background: #ffffff;
+    border-radius: 9999px;
+    transition: inline-size 180ms ease-out;
+  }
+
+  @media (forced-colors: active) {
+    progress.preloader-progress {
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+
+    progress.preloader-progress::-webkit-progress-value {
+      background: Highlight;
+    }
+
+    progress.preloader-progress::-moz-progress-bar {
+      background: Highlight;
+    }
+  }
+
   .card-hover-cta {
     opacity: 0;
     transform: translateY(0.375rem);

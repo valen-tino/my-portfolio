@@ -23,6 +23,7 @@ export interface AboutData {
   selectedProjectsLabel?: string;
   degreesCount?: string;
   degreesLabel?: string;
+  workProcessTitle?: string;
   workProcessSubtitle?: string;
   resumeSummary?: string;
   contactHeading?: string;

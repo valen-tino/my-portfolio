@@ -254,6 +254,7 @@ describe('AboutManagement - WYSIWYG & CV Upload', () => {
       imageURL: 'me.jpg',
       name: 'Valentino Jehaut',
       heroHeadline: 'I design and build digital products 💻📱.',
+      workProcessTitle: 'Original process title.',
       workProcessSubtitle: 'Original process subtitle.',
       email: 'valentinojehaut@gmail.com',
     });
@@ -275,6 +276,9 @@ describe('AboutManagement - WYSIWYG & CV Upload', () => {
     fireEvent.change(screen.getByLabelText(/^hero headline$/i), {
       target: { value: 'Custom CMS Headline' },
     });
+    fireEvent.change(screen.getByLabelText(/^work process title$/i), {
+      target: { value: 'Custom process title from CMS.' },
+    });
     fireEvent.change(screen.getByLabelText(/^work process subtitle$/i), {
       target: { value: 'Custom process subtitle from CMS.' },
     });
@@ -289,6 +293,7 @@ describe('AboutManagement - WYSIWYG & CV Upload', () => {
         expect.objectContaining({
           name: 'Valen Dev',
           heroHeadline: 'Custom CMS Headline',
+          workProcessTitle: 'Custom process title from CMS.',
           workProcessSubtitle: 'Custom process subtitle from CMS.',
           email: 'valen@example.com',
         })

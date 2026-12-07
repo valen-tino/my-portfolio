@@ -81,5 +81,24 @@ describe('WorkProcessSection', () => {
     expect(screen.getAllByRole('tab')).toHaveLength(6);
     expect(screen.getByRole('tabpanel')).toHaveTextContent('Empathize');
   });
+
+  it('renders a custom section title with brand period accent and falls back to default when empty', () => {
+    const { rerender } = render(<WorkProcessSection title="How I build products." />);
+
+    const heading = screen.getByRole('heading', { level: 2, name: 'How I build products.' });
+    expect(heading).toBeInTheDocument();
+    const dot = heading.querySelector('.text-brand');
+    expect(dot).toHaveTextContent('.');
+
+    rerender(<WorkProcessSection title="Process without period" />);
+    expect(
+      screen.getByRole('heading', { level: 2, name: 'Process without period' })
+    ).toBeInTheDocument();
+
+    rerender(<WorkProcessSection title="   " />);
+    expect(
+      screen.getByRole('heading', { level: 2, name: /Bringing structure\s*to creative ideas\./i })
+    ).toBeInTheDocument();
+  });
 });
 

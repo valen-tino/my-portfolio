@@ -677,6 +677,7 @@ export default function Home({ onOpenCVModal }: HomeProps) {
 
       <WorkProcessSection
         steps={workProcessSteps}
+        title={aboutData?.workProcessTitle}
         subtitle={aboutData?.workProcessSubtitle}
         isLoading={loadingState.workProcess}
         subtitleLoading={loadingState.about}

@@ -78,6 +78,11 @@ const aboutSchema = new mongoose.Schema({
     default: 'Bachelor’s degrees',
     trim: true
   },
+  workProcessTitle: {
+    type: String,
+    default: 'Bringing structure to creative ideas.',
+    trim: true
+  },
   workProcessSubtitle: {
     type: String,
     default: 'I combine design thinking with spec-driven development—from research and prototyping through structured engineering, automated testing, and iterative delivery.',

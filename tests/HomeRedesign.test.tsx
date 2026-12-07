@@ -461,6 +461,7 @@ describe('Home (Redesigned)', () => {
       name: 'Valen Studio',
       heroHeadline: 'CMS Powered Headline',
       heroSubheadline: 'CMS Powered Subheadline',
+      workProcessTitle: 'CMS Powered Process Title.',
       workProcessSubtitle: 'CMS Powered Process Subtitle',
       yearsExperience: '6+',
       yearsExperienceLabel: 'Years crafting',
@@ -511,6 +512,7 @@ describe('Home (Redesigned)', () => {
 
     expect(await screen.findByText('CMS Powered Headline')).toBeInTheDocument();
     expect(screen.getByText('CMS Powered Subheadline')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'CMS Powered Process Title.' })).toBeInTheDocument();
     expect(screen.getByText('CMS Powered Process Subtitle')).toBeInTheDocument();
     expect(screen.getByText('6+')).toBeInTheDocument();
     expect(screen.getByText('Years crafting')).toBeInTheDocument();

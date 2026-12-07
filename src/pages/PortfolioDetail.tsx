@@ -5,7 +5,7 @@ import { Footer } from '../components/Footer';
 import { ArrowLeftIcon, ExternalLinkIcon, LockIcon } from '../components/Icons';
 import ImageLightboxModal, { type LightboxImageItem } from '../components/ImageLightboxModal';
 import { ImagePlaceholder } from '../components/ImagePlaceholder';
-import { LoadingScreen } from '../components/LoadingScreen';
+import { LoadingScreen, allSettledWithProgress } from '../components/LoadingScreen';
 import PasswordProtectionModal from '../components/PasswordProtectionModal';
 import ScrollProgressBar from '../components/ScrollProgressBar';
 import { PortfolioDetailSkeleton, ProgressiveImageFrame } from '../components/Skeleton';
@@ -37,6 +37,7 @@ export default function PortfolioDetail() {
   );
   const [aboutData, setAboutData] = useState<AboutData | null>(cachedAbout);
   const [loading, setLoading] = useState(!cachedRawProject);
+  const [loadingProgress, setLoadingProgress] = useState(0);
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [passwordError, setPasswordError] = useState('');
   const [imgError, setImgError] = useState(false);
@@ -59,11 +60,20 @@ export default function PortfolioDetail() {
         return;
       }
 
+      setLoadingProgress(0);
+
       try {
-        const [portfoliosRes, aboutRes] = await Promise.allSettled([
-          CMSStorage.getPortfolios(true),
-          typeof CMSStorage.getAbout === 'function' ? CMSStorage.getAbout() : Promise.resolve(null),
-        ]);
+        const [portfoliosRes, aboutRes] = await allSettledWithProgress(
+          [
+            CMSStorage.getPortfolios(true),
+            typeof CMSStorage.getAbout === 'function'
+              ? CMSStorage.getAbout()
+              : Promise.resolve(null),
+          ] as const,
+          (pct) => {
+            if (active) setLoadingProgress(pct);
+          },
+        );
         if (!active) return;
 
         if (aboutRes.status === 'fulfilled' && aboutRes.value) {
@@ -154,7 +164,11 @@ export default function PortfolioDetail() {
 
   return (
     <div ref={rootRef} className="min-h-screen bg-white text-ink">
-      <LoadingScreen isLoading={loading} label="Loading portfolio..." />
+      <LoadingScreen
+        isLoading={loading}
+        progress={loadingProgress}
+        label="Loading portfolio..."
+      />
       {loading ? (
         <PortfolioDetailSkeleton />
       ) : !project ? (

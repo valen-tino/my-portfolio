@@ -40,7 +40,8 @@ This document provides a comprehensive, centralized record of all architecture i
 33. [Database Migration to LayerBase (DocumentDB 1.0.0) & CMS-Wide Error States](#33-database-migration-to-layerbase-documentdb-100--cms-wide-error-states)
 34. [Database Loading Skeletons, Hidden Scrollbars & Vite Route/Vendor Code-Splitting](#34-database-loading-skeletons-hidden-scrollbars--vite-routevendor-code-splitting)
 35. [GSAP Micro-Interactions, LayerBase SWR Caching & Cloudinary Asset Optimization](#35-gsap-micro-interactions-layerbase-swr-caching--cloudinary-asset-optimization)
-36. [Files Created, Modified, or Removed](#36-files-created-modified-or-removed)
+36. [Preloader Progress Bar, Percentage Indicator & Editable Work Process Title](#36-preloader-progress-bar-percentage-indicator--editable-work-process-title)
+37. [Files Created, Modified, or Removed](#37-files-created-modified-or-removed)
 
 ---
 
@@ -690,10 +691,32 @@ This document provides a comprehensive, centralized record of all architecture i
 
 ---
 
-## 36. Files Created, Modified, or Removed
+## 36. Preloader Progress Bar, Percentage Indicator & Editable Work Process Title
+
+- **Native `<progress>` Bar & Percentage Readout (`src/components/LoadingScreen.tsx`, `src/index.css`)**:
+  - Added an accessible native `<progress max={100}>` bar (`data-testid="loading-progress-bar"`) and `tabular-nums` percentage text (`data-testid="loading-progress-percentage"`) stacked beneath `/favicon.ico` on the `bg-brand` (`#2563eb`) overlay.
+  - Added optional `progress?: number` prop support paired with smooth asymptotic trickle up to `92%` while `isLoading` is `true` (`80ms` ticks, or `250ms` when `prefers-reduced-motion: reduce`), snapping immediately to `100%` when `isLoading` becomes `false` (preserving immediate `opacity-0`, `pointer-events-none`, `aria-hidden="true"`, and fade-out unmounting) and resetting on subsequent loads.
+  - Exported `allSettledWithProgress` from `src/components/LoadingScreen.tsx` to report `0–100` completion milestones as concurrent promises settle.
+  - Styled `.preloader-progress` in `src/index.css` (`appearance: none`, `border: 0 solid`, `overflow: clip`, `4px` rounded `rgb(255 255 255 / 0.24)` track, `#ffffff` fill, separate `::-webkit-progress-bar` / `::-webkit-progress-value` / `::-moz-progress-bar` rules, and `@media (forced-colors: active)` overrides).
+- **Real Request Milestone Wiring (`src/App.tsx`, `src/pages/PortfolioDetail.tsx`)**:
+  - Wired `allSettledWithProgress` into `loadCVContext()` (`App.tsx`, 3 concurrent requests) and `fetchPortfolio()` (`PortfolioDetail.tsx`, 2 concurrent requests) to feed live progress milestones into `<LoadingScreen />`.
+- **CMS-Editable Work Process Section Title (`server/models/About.js`, `server/routes/about.js`, `src/cms/pages/AboutManagement.tsx`, `src/components/WorkProcessSection.tsx`, `src/pages/Home.tsx`)**:
+  - Added `workProcessTitle` (`default: 'Bringing structure to creative ideas.'`) to `About` schema, `OPTIONAL_ABOUT_TEXT_FIELDS`, `AboutData` (`src/cms/apiStorage.ts`), `apiService.updateAbout` (`src/services/api.ts`), and `AboutManagement.tsx` (`Work Process Title` field under **Hero & Work Process Copy**).
+  - Wired `title={aboutData?.workProcessTitle}` from `Home.tsx` into `WorkProcessSection.tsx` (`#process` heading), preserving the brand-blue period accent (`.text-brand`), skeleton placeholder while `About` is loading, and default multi-line fallback when empty.
+- **Verification (`tests/LoadingScreen.test.tsx`, `tests/WorkProcessSection.test.tsx`, `tests/AboutManagement.test.tsx`, `tests/HomeRedesign.test.tsx`)**:
+  - Expanded `tests/LoadingScreen.test.tsx` (`10` tests) and `tests/WorkProcessSection.test.tsx` (`4` tests), and updated `tests/AboutManagement.test.tsx` and `tests/HomeRedesign.test.tsx` to cover `workProcessTitle` persistence and rendering (`29` test files, `145` total tests).
+  - Verified `tests/LoadingScreen.test.tsx` (`10/10`), `tests/WorkProcessSection.test.tsx` (`4/4`), `tests/AboutManagement.test.tsx` (`7/7`), `tests/HomeRedesign.test.tsx` (`8/8`), `tests/SkeletonLoading.test.tsx` (`6/6`), and `npm run build` (`tsc && vite build` passed).
+
+---
+
+## 37. Files Created, Modified, or Removed
 
 | File | Status | Description |
 | :--- | :--- | :--- |
+| `src/components/LoadingScreen.tsx`, `src/index.css` | Modified | Added native `<progress>` bar, `tabular-nums` percentage readout, hybrid milestone + trickle progress, `allSettledWithProgress` helper, and `.preloader-progress` CSS rules. |
+| `src/App.tsx`, `src/pages/PortfolioDetail.tsx` | Modified | Wired `allSettledWithProgress` request milestone tracking into `<LoadingScreen />`. |
+| `server/models/About.js`, `server/routes/about.js`, `src/services/api.ts`, `src/cms/apiStorage.ts`, `src/cms/pages/AboutManagement.tsx`, `src/components/WorkProcessSection.tsx`, `src/pages/Home.tsx` | Modified | Added CMS-editable `workProcessTitle` field in About Management and wired it into `<section id="process">` (`WorkProcessSection`). |
+| `tests/LoadingScreen.test.tsx`, `tests/WorkProcessSection.test.tsx`, `tests/AboutManagement.test.tsx`, `tests/HomeRedesign.test.tsx`, `CHANGES_SUMMARY.md`, `CMS_STATUS.md`, `DOCUMENTATION_MONO.md`, `PORTFOLIO_DOCUMENTATION.md` | Modified | Added preloader progress and `workProcessTitle` tests (`145` total tests across `29` files) and updated documentation. |
 | `src/utils/cmsCache.ts`, `server/utils/responseCache.js`, `tests/performanceAndGSAP.test.tsx` | Created | Client two-tier SWR cache + in-flight deduplication (`cmsCache.ts`), server in-memory cache / `execLean` / `Cache-Control` helpers (`responseCache.js`), and 7 Vitest tests (`29 test files, 141 tests`). |
 | `src/utils/gsapAnimations.ts`, `src/utils/contentMigration.ts`, `index.html` | Modified | Upgraded hydration-safe GSAP choreography, card/button/tab/table/stat micro-interactions, Cloudinary responsive `srcSet` & rich-HTML media lazy attributes, and Cloudinary `preconnect` hint. |
 | `src/cms/apiStorage.ts`, `src/services/api.ts`, `src/App.tsx`, `src/pages/Home.tsx`, `PortfolioPage.tsx`, `PortfolioDetail.tsx`, `BlogPage.tsx`, `BlogDetail.tsx` | Modified | Wired SWR caching, `peekCached*` instant route hydration, mutation cache invalidation, `/cms` admin cache bypass, responsive Cloudinary `srcSet` attributes, and GSAP filter/reveal hooks. |

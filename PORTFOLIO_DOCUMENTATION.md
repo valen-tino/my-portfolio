@@ -169,7 +169,7 @@ my-portfolio/
 │   │   ├── PortfolioTable.tsx          # Left-aligned desktop table & minimal 2-column mobile index table
 │   │   ├── MobileFilterDialog.tsx      # Native <dialog closedby="any"> mobile filter popup
 │   │   ├── CVModal.tsx                 # Native <dialog closedby="any"> interactive résumé preview (latest end date first)
-│   │   ├── LoadingScreen.tsx           # Brand-blue full-screen overlay with centered /favicon.ico (unmounts after fade-out)
+│   │   ├── LoadingScreen.tsx           # Brand-blue full-screen overlay with /favicon.ico, progress bar (%) & fade unmount
 │   │   ├── Skeleton.tsx                # Reduced-motion-safe layout skeletons & ProgressiveImageFrame media shimmer
 │   │   ├── Footer.tsx                  # Vibrant CTA banner footer, Bali WITA clock, sitemap & social links
 │   │   ├── Icons.tsx                   # Inline SVG icon system (aria-hidden by default)
@@ -225,7 +225,7 @@ my-portfolio/
 │   ├── [...path].js           # Catch-all Vercel route handler
 │   ├── index.js / test.js / diag.js / diag2.js
 │
-├── tests/                     # Automated Vitest test suites (29 files, 141 tests)
+├── tests/                     # Automated Vitest test suites (29 files, 145 tests)
 ├── .gitignore
 ├── package.json
 ├── tailwind.config.cjs
@@ -241,7 +241,7 @@ my-portfolio/
 ### 1. Public Portfolio Website
 
 #### Navigation, Loading Screen, Skeletons, Transitions & Résumé Modal
-- **Brand-Blue Loading Screen & Structural Skeletons (`LoadingScreen`, `Skeleton.tsx`)**: Full-screen overlay using the brand blue background (`bg-brand` / `#2563eb`), centered `/favicon.ico`, and smooth `ease-in-out` opacity transition (`transition-opacity duration-500 ease-in-out motion-reduce:duration-150`, toggling `opacity-100` to `opacity-0 pointer-events-none`) that unmounts from the DOM once fade-out completes (`onTransitionEnd` + `550ms` fallback), working together with `<meta name="theme-color" content="#f8f8fa" />` (`index.html`) so iPhone (iOS Safari) top and bottom browser bars stay light (`#f8f8fa`). While LayerBase (DocumentDB 1.0.0) data fetches run on initial load or navigation (`App.tsx`, `Home.tsx`, `PortfolioPage.tsx`, `BlogPage.tsx`, `PortfolioDetail.tsx`, `BlogDetail.tsx`, `CVModal.tsx`, `Footer.tsx`, and home sections), layout-matched skeletons and `ProgressiveImageFrame` media shimmers render temporarily instead of flashing upfront static datasets, reserving static fallbacks for failed/offline recovery.
+- **Brand-Blue Loading Screen & Structural Skeletons (`LoadingScreen`, `Skeleton.tsx`)**: Full-screen overlay using the brand blue background (`bg-brand` / `#2563eb`), centered `/favicon.ico`, native `<progress max={100}>` bar (`.preloader-progress` in `src/index.css`) with live `tabular-nums` percentage readout (`0%–100%` via hybrid `allSettledWithProgress` request milestones and asymptotic trickle capped at `92%` until completion), and smooth `ease-in-out` opacity transition (`transition-opacity duration-500 ease-in-out motion-reduce:duration-150`, toggling `opacity-100` to `opacity-0 pointer-events-none`) that unmounts from the DOM once fade-out completes (`onTransitionEnd` + `550ms` fallback), working together with `<meta name="theme-color" content="#f8f8fa" />` (`index.html`) so iPhone (iOS Safari) top and bottom browser bars stay light (`#f8f8fa`). While LayerBase (DocumentDB 1.0.0) data fetches run on initial load or navigation (`App.tsx`, `Home.tsx`, `PortfolioPage.tsx`, `BlogPage.tsx`, `PortfolioDetail.tsx`, `BlogDetail.tsx`, `CVModal.tsx`, `Footer.tsx`, and home sections), layout-matched skeletons and `ProgressiveImageFrame` media shimmers render temporarily instead of flashing upfront static datasets, reserving static fallbacks for failed/offline recovery.
 - **Hidden Scrollbars (`src/index.css`, `src/App.css`)**: Standard `scrollbar-width: none` applied across `html`, `body`, nested scrollable regions, and mobile `.portfolio-gallery` strips with an `@supports not (scrollbar-width: none)` `::-webkit-scrollbar` fallback to hide scrollbar chrome without impairing touch, wheel, or keyboard scrolling.
 - **Route & Vendor Code-Splitting (`src/App.tsx`, `vite.config.ts`)**: `Home.tsx` stays eager while public subpages and all 13 CMS routes load dynamically via `React.lazy` + `<Suspense>`, paired with Rollup `manualChunks` (`vendor-react`, `vendor-prosemirror`, `vendor-tiptap`, `vendor-gsap`, `vendor-utils`) keeping entry bundle size lean with zero `> 500 kB` warnings.
 - **LayerBase SWR Caching & Cloudinary Asset Delivery (`src/utils/cmsCache.ts`, `server/utils/responseCache.js`, `src/utils/contentMigration.ts`)**: Client two-tier SWR caching (memory + `localStorage`, `5m` fresh / `24h` stale window) with in-flight request deduplication and synchronous `CMSStorage.peekCached*` route hydration eliminates redundant queries across `App.tsx`, `Home.tsx`, `Footer.tsx`, and archive/detail navigations, while automatically invalidating on CMS mutations and bypassing cache on `/cms/*`. Backend routes apply `60s` per-instance caching, `execLean()` Mongoose queries, and `Cache-Control: public, max-age=60, s-maxage=300, stale-while-revalidate=600` headers alongside deferred startup skill sync (`server/index.js`). Images use Cloudinary `srcSet` (`f_auto,q_auto,c_limit,w_*`), `preconnect` to `https://res.cloudinary.com`, and `fetchPriority="high"` / `loading="lazy"` priority controls in `HeroProjectStrip.tsx`.
@@ -256,7 +256,7 @@ my-portfolio/
 
 #### About Me, Work Process & Design System
 - Personal profile image, rich WYSIWYG biography (`formatPublicDescription`), CMS-driven About stat cards (`yearsExperience`, `yearsExperienceLabel`, `selectedProjectsLabel`, `degreesCount`, `degreesLabel`), published Tech Tools list, and curated `/design-system` reference page (`DesignSystemPage`) featuring inspirations led by Daniella Marynova (`hellodani.co`) and Marijana Pavlinić (`marijanapav.com`) ahead of Pentagram, Studio Lenzing, and It’s Nice That.
-- **6-Step Spec-Driven Work Process (`WorkProcessSection`)**: Horizontal single-row ARIA tablist covering **Empathize**, **Define**, **Ideate**, **Prototype**, **Development** (Spec-Driven Development using AI-assisted workflows from PRD → ERD → Design Brief → Local Development → Unit Tests → CI/CD Pipeline → Staging → In Production → Agile iteration), and **Test** in plain paragraph prose with dynamic `workProcessSubtitle` from CMS About copy, powered by `GET /api/work-process?published=true` with static fallback.
+- **6-Step Spec-Driven Work Process (`WorkProcessSection`)**: Horizontal single-row ARIA tablist covering **Empathize**, **Define**, **Ideate**, **Prototype**, **Development** (Spec-Driven Development using AI-assisted workflows from PRD → ERD → Design Brief → Local Development → Unit Tests → CI/CD Pipeline → Staging → In Production → Agile iteration), and **Test** in plain paragraph prose with dynamic `workProcessTitle` and `workProcessSubtitle` from CMS About copy, powered by `GET /api/work-process?published=true` with static fallback.
 
 #### Experience & Education Tabbed Timeline (`ExperienceEducationSection`)
 - WAI-ARIA `tablist`/`tab`/`tabpanel` separating **Experiences** and **Education** with uploaded company logo thumbnails (`exp.logoURL`), arrow/`Home`/`End` keyboard switching, `#education` / `#experience` hash linking, and `hidden="until-found"` (`beforematch`) searchability.
@@ -298,7 +298,7 @@ my-portfolio/
 - Profile photo upload with direct signed Cloudinary upload (`profiles` folder) and `/api/upload/profile` 10MB fallback
 - Full-surface clickable & drag-and-drop dropzone with MIME/10MB client validation and staged preview persistence until **Save Changes** is submitted
 - Dedicated PDF Curriculum Vitae upload (`cvURL`, `cvCloudinaryId`) synced to public CV buttons and modal
-- Structured forms for Identity & Contact (`name`, `fullName`, `location`, `email`), Hero & Process Copy (`heroHeadline`, `heroSubheadline`, `workProcessSubtitle`), About Stats & Résumé Summary (`yearsExperience`, `yearsExperienceLabel`, `selectedProjectsLabel`, `degreesCount`, `degreesLabel`, `resumeSummary`), and Contact & Footer Copy (`contactHeading`, `contactSubtext`, `footerCtaHeading`, `footerBio`)
+- Structured forms for Identity & Contact (`name`, `fullName`, `location`, `email`), Hero & Process Copy (`heroHeadline`, `heroSubheadline`, `workProcessTitle`, `workProcessSubtitle`), About Stats & Résumé Summary (`yearsExperience`, `yearsExperienceLabel`, `selectedProjectsLabel`, `degreesCount`, `degreesLabel`, `resumeSummary`), and Contact & Footer Copy (`contactHeading`, `contactSubtext`, `footerCtaHeading`, `footerBio`)
 - Rich WYSIWYG description editor and real-time public preview
 
 ##### Social Links Management
@@ -556,6 +556,7 @@ my-portfolio/
   email: String,
   heroHeadline: String,
   heroSubheadline: String,
+  workProcessTitle: String,
   workProcessSubtitle: String,
   yearsExperience: String,
   yearsExperienceLabel: String,
@@ -955,7 +956,7 @@ Generate portfolio content using AI.
 - **ProjectCard / BlogCard**: `16:9` / editorial cards with `.card-hover-cta` hover/focus reveal and formatted metadata
 
 #### Modal, Detail & Utility Components
-- **LoadingScreen**: Full-screen brand-blue (`bg-brand`) loading overlay with centered `/favicon.ico` and smooth `ease-in-out` fade transition (`opacity-100` to `opacity-0 pointer-events-none`)
+- **LoadingScreen**: Full-screen brand-blue (`bg-brand`) loading overlay with centered `/favicon.ico`, native `<progress>` bar with percentage readout (`allSettledWithProgress` + trickle), and smooth `ease-in-out` fade transition (`opacity-100` to `opacity-0 pointer-events-none`)
 - **CVModal**: Native `<dialog closedby="any">` résumé viewer with CMS copy, descending end dates, full education list, and PDF download
 - **MobileFilterDialog**: Native `<dialog closedby="any">` mobile filter sheet for `/portfolio`
 - **PasswordProtectionModal**: Native `<dialog closedby="any">` password unlock dialog for protected projects
@@ -1382,7 +1383,7 @@ const handleAIGenerate = async () => {
 
 ### Automated Testing (Vitest & Testing Library)
 
-Run the full automated suite (currently **29 test files, 141 tests**) and production TypeScript + Vite build:
+Run the full automated suite (currently **29 test files, 145 tests**) and production TypeScript + Vite build:
 
 ```bash
 npm test -- --run

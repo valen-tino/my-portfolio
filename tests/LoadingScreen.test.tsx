@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
-import { LoadingScreen } from '../src/components/LoadingScreen';
+import { LoadingScreen, allSettledWithProgress } from '../src/components/LoadingScreen';
 import { resolveApiBaseUrl } from '../src/services/api';
 
 describe('LoadingScreen', () => {
@@ -68,6 +68,92 @@ describe('LoadingScreen', () => {
   it('does not mount the overlay when rendered initially with isLoading={false}', () => {
     render(<LoadingScreen isLoading={false} />);
     expect(screen.queryByTestId('loading-screen')).not.toBeInTheDocument();
+  });
+
+  it('renders a native progress bar starting at 0% and trickles below 100% while loading', () => {
+    vi.useFakeTimers();
+    render(<LoadingScreen isLoading={true} label="Loading portfolio..." />);
+
+    const progressBar = screen.getByTestId('loading-progress-bar');
+    const percentageText = screen.getByTestId('loading-progress-percentage');
+
+    expect(progressBar.tagName).toBe('PROGRESS');
+    expect(screen.getByRole('progressbar', { name: 'Loading portfolio...' })).toBe(progressBar);
+    expect(progressBar).toHaveAttribute('max', '100');
+    expect(progressBar).toHaveAttribute('aria-label', 'Loading portfolio...');
+    expect(progressBar).toHaveAttribute('value', '0');
+    expect(percentageText).toHaveTextContent('0%');
+
+    act(() => {
+      vi.advanceTimersByTime(1600);
+    });
+
+    const midValue = Number(progressBar.getAttribute('value'));
+    expect(midValue).toBeGreaterThan(20);
+    expect(midValue).toBeLessThanOrEqual(92);
+    expect(percentageText).toHaveTextContent(`${midValue}%`);
+
+    // Remains capped below 100% even on long waits while still loading
+    act(() => {
+      vi.advanceTimersByTime(10000);
+    });
+
+    const cappedValue = Number(progressBar.getAttribute('value'));
+    expect(cappedValue).toBeLessThanOrEqual(92);
+  });
+
+  it('reflects clamped progress prop updates, snaps to 100% on completion, and resets on reload', () => {
+    vi.useFakeTimers();
+    const { rerender } = render(<LoadingScreen isLoading={true} progress={-15} />);
+
+    const progressBar = screen.getByTestId('loading-progress-bar');
+    const percentageText = screen.getByTestId('loading-progress-percentage');
+    expect(progressBar).toHaveAttribute('value', '0');
+    expect(percentageText).toHaveTextContent('0%');
+
+    rerender(<LoadingScreen isLoading={true} progress={50} />);
+    expect(progressBar).toHaveAttribute('value', '50');
+    expect(percentageText).toHaveTextContent('50%');
+
+    rerender(<LoadingScreen isLoading={false} progress={50} />);
+    expect(progressBar).toHaveAttribute('value', '100');
+    expect(percentageText).toHaveTextContent('100%');
+
+    // Re-entering loading state resets progress back to the new target (or 0)
+    rerender(<LoadingScreen isLoading={true} progress={0} />);
+    expect(screen.getByTestId('loading-progress-bar')).toHaveAttribute('value', '0');
+    expect(screen.getByTestId('loading-progress-percentage')).toHaveTextContent('0%');
+
+    rerender(<LoadingScreen isLoading={true} progress={180} />);
+    expect(screen.getByTestId('loading-progress-bar')).toHaveAttribute('value', '100');
+    expect(screen.getByTestId('loading-progress-percentage')).toHaveTextContent('100%');
+  });
+
+  it('allSettledWithProgress reports milestone percentages even when a request rejects', async () => {
+    let resolveFirst!: (val: string) => void;
+    let rejectSecond!: (err: Error) => void;
+    const p1 = new Promise<string>((resolve) => {
+      resolveFirst = resolve;
+    });
+    const p2 = new Promise<string>((_, reject) => {
+      rejectSecond = reject;
+    });
+
+    const milestones: number[] = [];
+    const settledPromise = allSettledWithProgress([p1, p2] as const, (pct) => {
+      milestones.push(pct);
+    });
+
+    resolveFirst('ok');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(milestones).toEqual([50]);
+
+    rejectSecond(new Error('network error'));
+    const results = await settledPromise;
+    expect(milestones).toEqual([50, 100]);
+    expect(results[0].status).toBe('fulfilled');
+    expect(results[1].status).toBe('rejected');
   });
 });
 

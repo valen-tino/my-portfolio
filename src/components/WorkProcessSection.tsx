@@ -7,18 +7,24 @@ import { SkeletonBox, WorkProcessSkeleton } from './Skeleton';
 
 interface WorkProcessSectionProps {
   steps?: WorkProcessStep[];
+  title?: string;
   subtitle?: string;
   isLoading?: boolean;
+  titleLoading?: boolean;
   subtitleLoading?: boolean;
 }
+
+const DEFAULT_WORK_PROCESS_TITLE = 'Bringing structure to creative ideas.';
 
 const DEFAULT_WORK_PROCESS_SUBTITLE =
   'I combine design thinking with spec-driven development—from research and prototyping through structured engineering, automated testing, and iterative delivery.';
 
 export function WorkProcessSection({
   steps,
+  title,
   subtitle,
   isLoading = false,
+  titleLoading,
   subtitleLoading = false,
 }: WorkProcessSectionProps = {}) {
   const [index, setIndex] = useState(0);
@@ -28,6 +34,31 @@ export function WorkProcessSection({
   const resolvedSteps = steps && steps.length > 0 ? steps : WORK_PROCESS_STEPS;
   const safeIndex = Math.min(index, resolvedSteps.length - 1);
   const step = resolvedSteps[safeIndex];
+  const isTitleLoading = titleLoading ?? subtitleLoading;
+  const trimmedTitle = title?.trim();
+
+  const renderSectionTitle = () => {
+    if (!trimmedTitle || trimmedTitle === DEFAULT_WORK_PROCESS_TITLE) {
+      return (
+        <>
+          Bringing structure
+          <br className="hidden sm:block" /> to creative ideas
+          <span className="text-brand">.</span>
+        </>
+      );
+    }
+
+    if (trimmedTitle.endsWith('.')) {
+      return (
+        <>
+          {trimmedTitle.slice(0, -1)}
+          <span className="text-brand">.</span>
+        </>
+      );
+    }
+
+    return trimmedTitle;
+  };
 
   function select(next: number, focus = false) {
     const clamped = Math.max(0, Math.min(next, resolvedSteps.length - 1));
@@ -49,11 +80,21 @@ export function WorkProcessSection({
       <div className="page-shell">
         <div className="mb-10">
           <div>
-            <h2 id={`${id}-heading`} className="section-title max-w-[19ch]">
-              Bringing structure
-              <br className="hidden sm:block" /> to creative ideas
-              <span className="text-brand">.</span>
-            </h2>
+            {isTitleLoading ? (
+              <>
+                <h2 id={`${id}-heading`} className="sr-only">
+                  Work process
+                </h2>
+                <div className="max-w-md space-y-2.5" aria-hidden="true">
+                  <SkeletonBox className="h-10 w-4/5 rounded sm:h-12" />
+                  <SkeletonBox className="h-10 w-3/5 rounded sm:h-12" />
+                </div>
+              </>
+            ) : (
+              <h2 id={`${id}-heading`} className="section-title max-w-[19ch]">
+                {renderSectionTitle()}
+              </h2>
+            )}
             {subtitleLoading ? (
               <div className="mt-6 max-w-lg space-y-2" aria-hidden="true">
                 <SkeletonBox className="h-5 w-full rounded" />

@@ -2,7 +2,7 @@ import { Suspense, lazy, useEffect, useState } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { CVModal } from './components/CVModal';
 import { FloatingNavigation } from './components/FloatingNavigation';
-import { LoadingScreen } from './components/LoadingScreen';
+import { LoadingScreen, allSettledWithProgress } from './components/LoadingScreen';
 import Home from './pages/Home';
 
 // CMS guard
@@ -86,6 +86,7 @@ function App() {
 
   const [cvModalOpen, setCvModalOpen] = useState(false);
   const [initialLoading, setInitialLoading] = useState(!isCMSRoute && !hasWarmCVContext);
+  const [loadingProgress, setLoadingProgress] = useState(0);
   const [aboutData, setAboutData] = useState<AboutData | null>(cachedAbout);
   const [experiences, setExperiences] = useState<Experience[]>(() =>
     cachedExpRaw && cachedExpRaw.length > 0
@@ -108,14 +109,20 @@ function App() {
       return;
     }
     let active = true;
+    setLoadingProgress(0);
 
     async function loadCVContext() {
       try {
-        const [aboutRes, eduRes, expRes] = await Promise.allSettled([
-          CMSStorage.getAbout(),
-          CMSStorage.getEducation(),
-          apiService.getExperiences(true),
-        ]);
+        const [aboutRes, eduRes, expRes] = await allSettledWithProgress(
+          [
+            CMSStorage.getAbout(),
+            CMSStorage.getEducation(),
+            apiService.getExperiences(true),
+          ] as const,
+          (pct) => {
+            if (active) setLoadingProgress(pct);
+          },
+        );
         if (!active) return;
 
         if (aboutRes.status === 'fulfilled' && aboutRes.value) {
@@ -273,7 +280,7 @@ function App() {
 
       {!isCMSRoute && (
         <>
-          <LoadingScreen isLoading={initialLoading} />
+          <LoadingScreen isLoading={initialLoading} progress={loadingProgress} />
           <FloatingNavigation onOpenCVModal={() => setCvModalOpen(true)} />
           <CVModal
             isOpen={cvModalOpen}

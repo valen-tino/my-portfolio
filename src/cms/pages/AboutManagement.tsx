@@ -28,6 +28,7 @@ const DEFAULT_ABOUT_FIELDS: AboutData = {
   selectedProjectsLabel: 'Selected projects',
   degreesCount: '02',
   degreesLabel: 'Bachelor’s degrees',
+  workProcessTitle: 'Bringing structure to creative ideas.',
   workProcessSubtitle:
     'I combine design thinking with spec-driven development—from research and prototyping through structured engineering, automated testing, and iterative delivery.',
   resumeSummary:
@@ -513,6 +514,19 @@ const AboutManagement: React.FC = () => {
                     value={aboutData.heroSubheadline ?? ''}
                     onChange={(e) => setAboutData(prev => ({ ...prev, heroSubheadline: e.target.value }))}
                     placeholder="I turn ideas into useful digital products through design and development."
+                    className="w-full px-3 py-2 bg-white text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="about-process-title" className="block text-sm font-medium text-gray-700 mb-1">
+                    Work Process Title
+                  </label>
+                  <input
+                    id="about-process-title"
+                    type="text"
+                    value={aboutData.workProcessTitle ?? ''}
+                    onChange={(e) => setAboutData(prev => ({ ...prev, workProcessTitle: e.target.value }))}
+                    placeholder="Bringing structure to creative ideas."
                     className="w-full px-3 py-2 bg-white text-gray-900 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
