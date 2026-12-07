@@ -1,5 +1,6 @@
 import axios, { AxiosInstance, AxiosResponse } from 'axios';
 import { fetchWithCMSCache, invalidateCMSCache } from '../utils/cmsCache';
+import { clearStoredAuthTokens, isJwtExpired } from '../utils/jwt';
 
 const PLACEHOLDER_DOMAINS = ['your-portfolio.vercel.app', 'your-preview-url.vercel.app'];
 const LOCALHOST_URL_RE = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i;
@@ -96,12 +97,16 @@ class ApiService {
       },
     });
 
-    // Request interceptor to add auth token
+    // Request interceptor to add non-expired auth token
     this.api.interceptors.request.use(
       (config) => {
         const token = localStorage.getItem('cms-auth-token');
         if (token) {
-          config.headers.Authorization = `Bearer ${token}`;
+          if (isJwtExpired(token)) {
+            clearStoredAuthTokens();
+          } else {
+            config.headers.Authorization = `Bearer ${token}`;
+          }
         }
         return config;
       },
@@ -114,26 +119,31 @@ class ApiService {
     this.api.interceptors.response.use(
       (response) => response,
       (error) => {
-        // Handle JWT signature errors and other auth-related issues
-        if (error.response?.status === 401 || 
-            error.response?.data?.message?.includes('Invalid token') ||
-            error.response?.data?.message?.includes('JsonWebTokenError') ||
-            error.response?.data?.message?.includes('invalid signature')) {
-          
-          
-          // Clear all potential auth tokens
-          localStorage.removeItem('cms-auth-token');
-          localStorage.removeItem('cms-user');
-          localStorage.removeItem('authToken');
-          localStorage.removeItem('token');
-          localStorage.removeItem('jwt');
-          
+        // Handle expired/invalid JWT and other 401 auth errors
+        if (
+          error.response?.status === 401 ||
+          error.response?.data?.code === 'TOKEN_EXPIRED' ||
+          error.response?.data?.message?.includes('Token expired') ||
+          error.response?.data?.message?.includes('Invalid token') ||
+          error.response?.data?.message?.includes('JsonWebTokenError') ||
+          error.response?.data?.message?.includes('invalid signature')
+        ) {
+          clearStoredAuthTokens();
+
           // Only redirect to login if we're in the CMS area
-          if (window.location.pathname.startsWith('/cms/') && window.location.pathname !== '/cms/login') {
+          if (
+            typeof window !== 'undefined' &&
+            window.location.pathname.startsWith('/cms/') &&
+            window.location.pathname !== '/cms/login'
+          ) {
+            const isExpired =
+              error.response?.data?.code === 'TOKEN_EXPIRED' ||
+              Boolean(error.response?.data?.message?.toLowerCase?.().includes('expired'));
+            const loginPath = isExpired ? '/cms/login?reason=expired' : '/cms/login';
             if (APP_URL) {
-              window.location.href = `${APP_URL.replace(/\/$/, '')}/cms/login`;
+              window.location.href = `${APP_URL.replace(/\/$/, '')}${loginPath}`;
             } else {
-              window.location.href = '/cms/login';
+              window.location.href = loginPath;
             }
           }
         }
@@ -162,8 +172,7 @@ class ApiService {
     try {
       await this.api.post('/auth/logout');
     } finally {
-      localStorage.removeItem('cms-auth-token');
-      localStorage.removeItem('cms-user');
+      clearStoredAuthTokens();
     }
   }
 

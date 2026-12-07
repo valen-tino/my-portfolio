@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import React from 'react';
+import { Navigate } from 'react-router-dom';
 import { AuthService } from '../auth';
 
 interface ProtectedRouteProps {
@@ -7,14 +7,6 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children }) => {
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (!AuthService.isAuthenticated()) {
-      navigate('/cms/login');
-    }
-  }, [navigate]);
-
   if (!AuthService.isAuthenticated()) {
     return <Navigate to="/cms/login" replace />;
   }

@@ -43,22 +43,25 @@ const authMiddleware = async (req, res, next) => {
     req.user = user;
     next();
   } catch (error) {
-    console.error('Auth middleware error:', error);
-    
-    if (error.name === 'JsonWebTokenError') {
+    if (error.name === 'TokenExpiredError') {
+      console.warn(`Auth middleware: JWT expired at ${error.expiredAt}`);
       return res.status(401).json({
         success: false,
+        code: 'TOKEN_EXPIRED',
+        message: 'Token expired. Please sign in again.'
+      });
+    }
+
+    if (error.name === 'JsonWebTokenError' || error.name === 'NotBeforeError') {
+      console.warn(`Auth middleware: ${error.name} (${error.message})`);
+      return res.status(401).json({
+        success: false,
+        code: 'INVALID_TOKEN',
         message: 'Invalid token.'
       });
     }
-    
-    if (error.name === 'TokenExpiredError') {
-      return res.status(401).json({
-        success: false,
-        message: 'Token expired.'
-      });
-    }
-    
+
+    console.error('Auth middleware error:', error);
     res.status(500).json({
       success: false,
       message: 'Server error during authentication.'

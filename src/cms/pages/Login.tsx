@@ -1,14 +1,20 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AuthService } from '../auth';
 import { CMSStatusBanner } from '../components/CMSStatusBanner';
 import { parseCMSError } from '../utils/errorUtils';
 
 const Login: React.FC = () => {
+  const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    return params.get('reason') === 'expired'
+      ? 'Your session has expired. Please sign in again.'
+      : '';
+  });
   const navigate = useNavigate();
 
   useEffect(() => {

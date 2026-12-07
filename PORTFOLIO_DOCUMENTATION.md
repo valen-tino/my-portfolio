@@ -190,6 +190,7 @@ my-portfolio/
 │   │   ├── contentMigration.ts # Markdown/HTML migration, formatPublicDescription & Cloudinary image/video optimizers
 │   │   ├── dateFormat.ts       # Timezone-safe ISO date formatting & sortByLatestEndDate
 │   │   ├── gsapAnimations.ts   # Hydration-safe GSAP ScrollTrigger & tactile micro-interaction hooks
+│   │   ├── jwt.ts              # Client JWT exp validation & stale auth token cleanup
 │   │   ├── tooltipPolyfills.ts # Conditional @oddbird/popover-polyfill & interestfor loader
 │   │   ├── viewTransitions.ts  # document.startViewTransition wrapper with focus restoration
 │   │   └── aiHelpers.ts        # AI prompt/response helpers
@@ -225,7 +226,7 @@ my-portfolio/
 │   ├── [...path].js           # Catch-all Vercel route handler
 │   ├── index.js / test.js / diag.js / diag2.js
 │
-├── tests/                     # Automated Vitest test suites (29 files, 145 tests)
+├── tests/                     # Automated Vitest test suites (30 files, 149 tests)
 ├── .gitignore
 ├── package.json
 ├── tailwind.config.cjs
@@ -1383,7 +1384,7 @@ const handleAIGenerate = async () => {
 
 ### Automated Testing (Vitest & Testing Library)
 
-Run the full automated suite (currently **29 test files, 145 tests**) and production TypeScript + Vite build:
+Run the full automated suite (currently **30 test files, 149 tests**) and production TypeScript + Vite build:
 
 ```bash
 npm test -- --run
@@ -1393,7 +1394,7 @@ npm run build
 Automated coverage spans:
 - Public pages & navigation (`App.test.tsx`, `HomeRedesign.test.tsx`, `FloatingNavigation.test.tsx`, `PortfolioPage.test.tsx`, `PortfolioDetail.test.tsx`, `BlogPage.test.tsx`, `blog.test.tsx`)
 - Interactive widgets & dialogs (`LoadingScreen.test.tsx`, `SkeletonLoading.test.tsx`, `performanceAndGSAP.test.tsx`, `CVModal.test.tsx`, `WorkProcessSection.test.tsx`, `EditorialCarousel.test.tsx`, `portfoliocard.test.tsx`)
-- Formatting, CMS CRUD, error states, serverless routing & AI safety (`dateFormat.test.ts`, `publicFormatting.test.tsx`, `CMSErrorStates.test.tsx`, `PortfolioManagement.test.tsx`, `BlogManagement.test.tsx`, `WorkProcessManagement.test.tsx`, `SocialLinksManagement.test.tsx`, `AboutManagement.test.tsx`, `WYSIWYGEditor.test.tsx`, `techToolAutoSync.test.tsx`, `serverlessBlog.test.ts`, `serverlessWorkProcess.test.ts`, `serverlessSocialLinks.test.ts`, `aiHelpers.test.ts`)
+- Formatting, CMS CRUD, auth, error states, serverless routing & AI safety (`authExpiration.test.ts`, `dateFormat.test.ts`, `publicFormatting.test.tsx`, `CMSErrorStates.test.tsx`, `PortfolioManagement.test.tsx`, `BlogManagement.test.tsx`, `WorkProcessManagement.test.tsx`, `SocialLinksManagement.test.tsx`, `AboutManagement.test.tsx`, `WYSIWYGEditor.test.tsx`, `techToolAutoSync.test.tsx`, `serverlessBlog.test.ts`, `serverlessWorkProcess.test.ts`, `serverlessSocialLinks.test.ts`, `aiHelpers.test.ts`)
 
 ---
 

@@ -1,4 +1,5 @@
 import apiService from '../services/api';
+import { clearStoredAuthTokens, isJwtExpired } from '../utils/jwt';
 import { parseCMSError } from './utils/errorUtils';
 
 export interface User {
@@ -55,7 +56,14 @@ export class AuthService {
 
   static isAuthenticated(): boolean {
     const token = localStorage.getItem('cms-auth-token');
-    return !!token;
+    if (!token) {
+      return false;
+    }
+    if (isJwtExpired(token)) {
+      this.clearInvalidTokens();
+      return false;
+    }
+    return true;
   }
 
   static getSession(): { email: string; loginTime?: string } | null {
@@ -103,16 +111,6 @@ export class AuthService {
   }
 
   static clearInvalidTokens(): void {
-    try {
-      // Clear all authentication-related items from localStorage
-      localStorage.removeItem('cms-auth-token');
-      localStorage.removeItem('cms-user');
-      localStorage.removeItem('authToken');
-      localStorage.removeItem('token');
-      localStorage.removeItem('jwt');
-      
-    } catch (error) {
-      console.error('Error clearing tokens:', error);
-    }
+    clearStoredAuthTokens();
   }
 }

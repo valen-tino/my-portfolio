@@ -41,7 +41,8 @@ This document provides a comprehensive, centralized record of all architecture i
 34. [Database Loading Skeletons, Hidden Scrollbars & Vite Route/Vendor Code-Splitting](#34-database-loading-skeletons-hidden-scrollbars--vite-routevendor-code-splitting)
 35. [GSAP Micro-Interactions, LayerBase SWR Caching & Cloudinary Asset Optimization](#35-gsap-micro-interactions-layerbase-swr-caching--cloudinary-asset-optimization)
 36. [Preloader Progress Bar, Percentage Indicator & Editable Work Process Title](#36-preloader-progress-bar-percentage-indicator--editable-work-process-title)
-37. [Files Created, Modified, or Removed](#37-files-created-modified-or-removed)
+37. [CMS JWT Expiration Hardening & Clean 401 Session Handling](#37-cms-jwt-expiration-hardening--clean-401-session-handling)
+38. [Files Created, Modified, or Removed](#38-files-created-modified-or-removed)
 
 ---
 
@@ -709,10 +710,28 @@ This document provides a comprehensive, centralized record of all architecture i
 
 ---
 
-## 37. Files Created, Modified, or Removed
+## 37. CMS JWT Expiration Hardening & Clean 401 Session Handling
+
+- **Client-Side JWT Expiration Detection (`src/utils/jwt.ts`, `src/cms/auth.ts`, `src/cms/components/ProtectedRoute.tsx`)**:
+  - Added [`isJwtExpired`](file:///Users/valentinojehaut/Documents/GitHub/my-portfolio/src/utils/jwt.ts#L14-L35) and [`clearStoredAuthTokens`](file:///Users/valentinojehaut/Documents/GitHub/my-portfolio/src/utils/jwt.ts#L40-L50) to decode JWT `exp` claims safely on the client and prune stale auth storage keys (`cms-auth-token`, `cms-user`, `authToken`, `token`, `jwt`).
+  - Updated `AuthService.isAuthenticated()` to automatically clear expired tokens and return `false`, eliminating stale `/cms/login` → `/cms/dashboard` redirect loops and preventing [`ProtectedRoute`](file:///Users/valentinojehaut/Documents/GitHub/my-portfolio/src/cms/components/ProtectedRoute.tsx) from mounting protected views with an expired token.
+- **Pre-Flight Request & Expired Redirect Interceptors (`src/services/api.ts`, `src/cms/pages/Login.tsx`)**:
+  - Updated `ApiService`'s Axios request interceptor to clear expired tokens before sending requests instead of attaching an expired `Authorization: Bearer ...` header.
+  - Updated the `401` / `TOKEN_EXPIRED` response interceptor to redirect CMS pages to `/cms/login?reason=expired` and show `"Your session has expired. Please sign in again."` on `Login.tsx`.
+- **Clean Server `401` Handling (`server/middleware/auth.js`)**:
+  - Updated `authMiddleware` to log expected `TokenExpiredError`, `JsonWebTokenError`, and `NotBeforeError` rejections as single-line `console.warn` entries and return structured `401` payloads (`code: 'TOKEN_EXPIRED'` / `'INVALID_TOKEN'`), reserving `console.error` for unexpected `500` errors.
+- **Verification (`tests/authExpiration.test.ts`)**:
+  - Created `tests/authExpiration.test.ts` (4 tests covering `isJwtExpired`, `AuthService.isAuthenticated()` cleanup, `clearStoredAuthTokens()`, and `authMiddleware` `401 TOKEN_EXPIRED` without `console.error` stack traces).
+  - Verified targeted auth & serverless suites (`5/5` files, `22/22` tests), full Vitest suite (`30` test files, `149` total tests; `148` passing with 1 pre-existing unrelated section-order mismatch in `tests/App.test.tsx`), and `npm run build` (`tsc && vite build`).
+
+---
+
+## 38. Files Created, Modified, or Removed
 
 | File | Status | Description |
 | :--- | :--- | :--- |
+| `src/utils/jwt.ts`, `tests/authExpiration.test.ts` | Created | Client JWT `exp` validation / storage cleanup helpers (`isJwtExpired`, `clearStoredAuthTokens`) and 4 unit/middleware tests (`30 test files, 149 tests`). |
+| `src/cms/auth.ts`, `src/services/api.ts`, `src/cms/components/ProtectedRoute.tsx`, `src/cms/pages/Login.tsx`, `server/middleware/auth.js` | Modified | Expired JWT pruning on auth check and Axios request interceptor, `?reason=expired` login notice, and clean `401 TOKEN_EXPIRED` `console.warn` handling in `authMiddleware`. |
 | `src/components/LoadingScreen.tsx`, `src/index.css` | Modified | Added native `<progress>` bar, `tabular-nums` percentage readout, hybrid milestone + trickle progress, `allSettledWithProgress` helper, and `.preloader-progress` CSS rules. |
 | `src/App.tsx`, `src/pages/PortfolioDetail.tsx` | Modified | Wired `allSettledWithProgress` request milestone tracking into `<LoadingScreen />`. |
 | `server/models/About.js`, `server/routes/about.js`, `src/services/api.ts`, `src/cms/apiStorage.ts`, `src/cms/pages/AboutManagement.tsx`, `src/components/WorkProcessSection.tsx`, `src/pages/Home.tsx` | Modified | Added CMS-editable `workProcessTitle` field in About Management and wired it into `<section id="process">` (`WorkProcessSection`). |

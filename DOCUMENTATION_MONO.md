@@ -227,7 +227,7 @@ my-portfolio/
 │   ├── types/                    # portfolio.ts interfaces & polyfills.d.ts ambient declarations
 │   ├── others/greeting.tsx       # Time-of-day dynamic greeting helper (getGreetingText)
 │   ├── services/                 # api.ts (Axios REST client) & ai.ts (server-proxied AI client)
-│   └── utils/                    # cmsCache.ts, contentMigration.ts, dateFormat.ts, gsapAnimations.ts, tooltipPolyfills.ts, viewTransitions.ts, aiHelpers.ts
+│   └── utils/                    # cmsCache.ts, contentMigration.ts, dateFormat.ts, gsapAnimations.ts, jwt.ts, tooltipPolyfills.ts, viewTransitions.ts, aiHelpers.ts
 │
 ├── server/                       # Express backend
 │   ├── config/                   # Configuration (Cloudinary, Database)
@@ -244,7 +244,7 @@ my-portfolio/
 │   ├── [...path].js              # Catch-all serverless handler
 │   └── serverless.js             # Express app serverless wrapper
 │
-├── tests/                        # Automated Vitest suite (29 test files, 145 tests)
+├── tests/                        # Automated Vitest suite (30 test files, 149 tests)
 ├── tailwind.config.cjs           # Tailwind & DaisyUI theme tokens
 ├── vercel.json                   # Vercel deployment configuration
 └── package.json                  # Project dependencies & scripts
@@ -579,7 +579,7 @@ All media uploads go through Cloudinary via custom Multer storage engine:
 - **LayerBase (DocumentDB 1.0.0) & CMS-Wide Error States**: Production database migrated from MongoDB Atlas to **LayerBase (using DocumentDB 1.0.0)** via `MONGODB_URI`; `server/models/Experience.js` expanded (`title`/`companyName` `200`, `duration` `100`, `description` `20000` chars) for rich TipTap HTML payloads; unified backend `handleRouteError` (`server/utils/errorHandler.js`) returns structured HTTP `400` `{ success: false, message, errors, fieldErrors }` responses across all 10 CMS routes; frontend `parseCMSError` (`src/cms/utils/errorUtils.ts`), `CMSStatusBanner`, and `CMSFieldError` (`src/cms/components/CMSStatusBanner.tsx`) power consistent error banners and field-level validation across all 10 CRUD modules, `Dashboard.tsx` (`Retry` banner on partial/total failures), `Login.tsx`, and `auth.ts` (`AuthService.loginWithDetails`)
 - **Database Skeletons, Hidden Scrollbars & Bundle Optimization**: Replaced upfront static initial states with layout-matched skeleton loaders (`src/components/Skeleton.tsx`) and image shimmers while fetching live database assets (keeping static data strictly as offline/rejected recovery fallback); preserved `<LoadingScreen />` alongside structural detail skeletons underneath `PortfolioDetail` and `BlogDetail`; applied global `scrollbar-width: none` with `@supports not (scrollbar-width: none)` WebKit fallbacks (`src/index.css`, `src/App.css`); and split public subpages plus all 13 CMS routes using `React.lazy` + `<Suspense>` (`src/App.tsx`) alongside Rollup `manualChunks` (`vite.config.ts`) reducing the entry bundle from `1,845.17 kB` to under `250 kB` with zero `> 500 kB` chunk warnings
 - **GSAP Micro-Interactions, LayerBase SWR Caching & Cloudinary Asset Optimization**: Upgraded `src/utils/gsapAnimations.ts` (`dataset.gsapAnimated` hydration safety, `#tools` child staggers, `#about` ScrollTrigger metric count-ups, tactile pill buttons & directional SVG arrow glides, card image zoom + CTA choreography, step/tab/filter transitions across `WorkProcessSection`, `ExperienceEducationSection`, `Home`, `PortfolioPage`, and `BlogPage`, smooth `PortfolioTable` preview glide, mobile dock entrance, image-load settles, and compositor `scaleX` `ScrollProgressBar`); implemented client two-tier SWR caching (`src/utils/cmsCache.ts`, `5m` fresh / `24h` stale, request deduplication, `CMSStorage.peekCached*` instant hydration, `/cms` admin bypass, mutation invalidation); added `60s` server response caching, `execLean()`, and `Cache-Control` SWR headers (`server/utils/responseCache.js`) with deferred startup skill sync (`server/index.js`); and added responsive Cloudinary `srcSet` (`src/utils/contentMigration.ts`), Cloudinary `preconnect` (`index.html`), and `HeroProjectStrip` primary/cloned slide fetch-priority controls
-- **Automated Test Verification**: `npm test` runs **29 test suites (145 tests)** under Vitest + JSDOM (`tests/LoadingScreen.test.tsx` `10/10`, `tests/WorkProcessSection.test.tsx` `4/4`, `tests/AboutManagement.test.tsx` `7/7`, `tests/HomeRedesign.test.tsx` `8/8` passing; `tests/App.test.tsx` retains 1 pre-existing unrelated section-order mismatch), and `npm run build` validates TypeScript and Vite production bundling (`5173` frontend / `5001` backend)
+- **Automated Test Verification**: `npm test` runs **30 test suites (149 tests)** under Vitest + JSDOM (`tests/authExpiration.test.ts` `4/4`, `tests/LoadingScreen.test.tsx` `10/10`, `tests/WorkProcessSection.test.tsx` `4/4`, `tests/AboutManagement.test.tsx` `7/7`, `tests/HomeRedesign.test.tsx` `8/8` passing; `tests/App.test.tsx` retains 1 pre-existing unrelated section-order mismatch), and `npm run build` validates TypeScript and Vite production bundling (`5173` frontend / `5001` backend)
 
 > For full changelog history across every iteration, see [CHANGES_SUMMARY.md](file:///Users/valentinojehaut/Documents/GitHub/my-portfolio/CHANGES_SUMMARY.md).
 
