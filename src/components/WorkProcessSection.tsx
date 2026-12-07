@@ -50,8 +50,8 @@ export function WorkProcessSection({
         <div className="mb-10">
           <div>
             <h2 id={`${id}-heading`} className="section-title max-w-[19ch]">
-              This is how we
-              <br className="hidden sm:block" /> can work together
+              Bringing structure
+              <br className="hidden sm:block" /> to creative ideas
               <span className="text-brand">.</span>
             </h2>
             {subtitleLoading ? (
@@ -103,11 +103,10 @@ export function WorkProcessSection({
                         select(next, true);
                       }
                     }}
-                    className={`min-h-12 shrink-0 whitespace-nowrap rounded-full border px-6 py-3 text-left focus-visible:outline-brand ${
-                      isSelected
+                    className={`min-h-12 shrink-0 whitespace-nowrap rounded-full border px-6 py-3 text-left focus-visible:outline-brand ${isSelected
                         ? 'border-brand bg-brand text-white underline decoration-2 underline-offset-4 forced-colors:outline forced-colors:outline-2'
                         : 'border-muted-400 text-muted-600 hover:border-ink hover:text-ink'
-                    }`}
+                      }`}
                   >
                     <span className="text-lg font-medium tracking-tight sm:text-xl">
                       {item.title}
